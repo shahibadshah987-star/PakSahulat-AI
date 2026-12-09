@@ -1,6 +1,6 @@
 # 🇵🇰 PakSahulat AI (Sarkari Kaam Asaan)
 
-**PakSahulat AI** is a bilingual, multi-agent Retrieval-Augmented Generation (RAG) citizen assistant built to simplify Pakistani public service procedures across **NADRA**, **HEC**, and **PECA (2016 & 2025)**. Powered by **LangGraph**, **ChromaDB**, **Google Gemini**, **SQLite**, and **Streamlit**, it delivers grounded, citation-backed answers in **English**, **Urdu script (`اردو`)**, and **Roman Urdu** while preventing hallucinations through a self-correcting **Writer–Critic** reflection loop.
+**PakSahulat AI** is a bilingual, multi-agent Retrieval-Augmented Generation (RAG) citizen assistant built to simplify Pakistani public service procedures across (**NADRA, HEC, PECA (2016 & 2025), DGIP Passport**, and **FIA** / **NCCIA**). Powered by **LangGraph**, **ChromaDB**, **Google Gemini**, **SQLite**, and **Streamlit**, it delivers grounded, citation-backed answers in **English**, **Urdu script (`اردو`)**, and **Roman Urdu** while preventing hallucinations through a self-correcting **Writer–Critic** reflection loop.
 
 ---
 
@@ -88,3 +88,4 @@ streamlit run app.py
 ## 🔮 Future Work
 
 * **FIA complaint guidance** as its own category, with dedicated source documents, Router support and evaluation tests.
+* EXPANDING **data/eval_report.json** with **Passport** and **FIA** cases, and adding more citizen service **SOPs**
