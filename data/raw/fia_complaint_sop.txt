@@ -1,0 +1,33 @@
+Title: Federal Investigation Agency (FIA) & Cybercrime Complaint Procedure Guide (Pakistan)
+Document Type: Citizen Complaint & Reporting SOP
+Jurisdiction: Federal Investigation Agency (FIA) & National Cyber Crime Investigation Agency (NCCIA), Pakistan
+
+1. Overview of FIA Jurisdiction & Wings
+The Federal Investigation Agency (FIA) operates under the Ministry of Interior, Government of Pakistan, handling federal offenses, border control, and specialized investigative wings:
+- Immigration Wing: Immigration, Exit Control List (ECL), Black List, Provisional National Identification List (PNIL), travel records, and anti-human trafficking / migrant smuggling.
+- Anti-Corruption Wing: Corruption involving federal public servants/organizations, as well as related federal offenses such as spurious drugs or utility theft where applicable.
+- Anti-Money Laundering Wing: Money laundering, illegal money/value transfer services (hawala/hundi), and banking/financial fraud matters.
+- Overseas Pakistanis Complaint Cell: Dedicated complaint assistance for overseas Pakistanis.
+- Cybercrime Transition Note: Cybercrime investigation has transitioned from the FIA Cyber Crime Wing to the National Cyber Crime Investigation Agency (NCCIA). For new cybercrime complaints under PECA, citizens should use NCCIA's official channels while keeping FIA/NCCIA contact records clear.
+
+2. Official Portals, Helplines & Contact Channels
+- FIA Main Helpline: 051-111-345-786 (General FIA HQ helpline: FIA Headquarters, G-9/4, Islamabad; general email: complaints@fia.gov.pk).
+- FIA Public Complaint Portal: https://complaint.fia.gov.pk/
+- NCCIA Cybercrime Helpline: 1799 (and FIA CCW reference helpline 1991 / 051-111-345-786).
+- NCCIA Official Cybercrime Complaint Portal: https://complaint.nccia.gov.pk/ (email: helpdesk@nccia.gov.pk).
+- Immediate Physical Danger / Medical Emergency: Call Police 15 for immediate physical threats, or Rescue 1122 for medical emergencies. Online forms are not for immediate physical danger.
+
+3. Step-by-Step Reporting Procedure
+Step 1 - Immediate Containment (Financial Fraud or Account Compromise):
+If money was transferred to a scammer or a bank/wallet account was compromised, contact the bank or mobile wallet provider immediately through its official helpline to report fraud, request transaction blocking/investigation, and note the transaction ID and reference number.
+Step 2 - Preserve Unedited Evidence:
+Take clear screenshots showing usernames, profile URLs/links, phone numbers, email addresses, transaction IDs/receipts, dates, and timestamps. Do not edit screenshots or delete relevant chats/messages before saving proof. Write a short, factual timeline of what happened and when it started.
+Step 3 - Submit Official Complaint:
+Lodge a complaint via the official online portal (https://complaint.nccia.gov.pk/ for cybercrime or https://complaint.fia.gov.pk/ for FIA complaints), call the official helpline, or visit the relevant regional reporting office with your original CNIC (13-digit CNIC without dashes on online forms) and supporting evidence.
+Step 4 - Follow Up:
+Track complaint updates through the official complaint portal or helpline using your complaint/reference details.
+
+4. Practical Safety Rules for Citizens
+- Never pay money or "processing fees" to anyone claiming on WhatsApp, social media, or phone that they can speed up or register an FIA/NCCIA case.
+- Never share OTPs, passwords, or PINs with callers claiming to be officials, bank staff, or investigators.
+- Do not pay blackmailers/extortionists, as payment usually triggers further demands; preserve evidence and report through official channels.
