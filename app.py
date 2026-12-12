@@ -8,8 +8,13 @@ from collections.abc import Iterator
 sys.path.append(str(Path(__file__).parent / "src"))
 
 from agent_graph import graph
-from memory_manager import get_user_facts, get_recent_turns
-
+from memory_manager import (
+    authenticate_user,
+    get_recent_turns,
+    get_session_messages,
+    get_user_facts,
+    register_user,
+)
 st.set_page_config(
     page_title="PakSahulat AI — Sarkari Kaam Asaan",
     page_icon="🇵🇰",
@@ -171,15 +176,69 @@ st.markdown(
 )
 
 # --- Sidebar: User Identity, Session & Persistent Memory Inspector ---
+# --- Sidebar: Citizen Account, Session & Persistent Memory Inspector ---
 with st.sidebar:
     st.header("🧠 Agent Memory & Session")
     import uuid
+
     if "visitor_id" not in st.session_state:
         st.session_state.visitor_id = uuid.uuid4().hex[:8]
-    user_id = st.text_input("Citizen User ID (Long-Term Memory)", value="citizen_" + st.session_state.visitor_id)
-    session_id = st.text_input("Session ID (Short-Term Memory)", value="session_" + st.session_state.visitor_id)
+    if "auth_user" not in st.session_state:
+        st.session_state.auth_user = None
+    if "auth_notice" not in st.session_state:
+        st.session_state.auth_notice = ""
 
-    if st.button("🧹 Clear Session Chat"):
+    if st.session_state.auth_user:
+        active_name = st.session_state.auth_user["display_name"]
+        user_id = st.session_state.auth_user["user_id"]
+        st.success(f"Signed in as **{active_name}** (`{user_id}`)")
+        if st.button("Sign Out (Switch to Guest)", width="stretch"):
+            guest_id = f"citizen_{st.session_state.visitor_id}"
+            st.session_state.auth_user = None
+            st.session_state.messages = get_session_messages(f"session_{guest_id}")
+            st.session_state.auth_notice = "Switched back to Demo Guest mode."
+            st.rerun()
+    else:
+        user_id = f"citizen_{st.session_state.visitor_id}"
+        st.caption(f"Mode: **Demo Guest** (`{user_id}`)")
+        tab_login, tab_register = st.tabs(["Sign In", "Create Account"])
+
+        with tab_login:
+            with st.form("login_form", clear_on_submit=False):
+                login_user = st.text_input("Username")
+                login_pass = st.text_input("Password", type="password")
+                if st.form_submit_button("Sign In", width="stretch"):
+                    ok, display_name, msg = authenticate_user(login_user, login_pass)
+                    if ok:
+                        clean_uid = login_user.strip().lower()
+                        st.session_state.auth_user = {
+                            "user_id": clean_uid,
+                            "display_name": display_name,
+                        }
+                        st.session_state.messages = get_session_messages(f"session_{clean_uid}")
+                        st.session_state.auth_notice = msg
+                        st.rerun()
+                    else:
+                        st.session_state.auth_notice = msg
+
+        with tab_register:
+            with st.form("register_form", clear_on_submit=True):
+                reg_user = st.text_input("Username (e.g. shani_pk)")
+                reg_name = st.text_input("Full Name (optional)")
+                reg_pass = st.text_input("Password (4+ chars)", type="password")
+                if st.form_submit_button("Create Account", width="stretch"):
+                    ok, msg = register_user(reg_user, reg_name, reg_pass)
+                    st.session_state.auth_notice = msg
+
+    if st.session_state.auth_notice:
+        st.caption(st.session_state.auth_notice)
+
+    session_id = st.text_input(
+        "Session ID (Short-Term Memory)",
+        value=f"session_{user_id}",
+    )
+
+    if st.button("🧹 Clear Session Chat", width="stretch"):
         st.session_state.messages = []
         st.rerun()
 
@@ -191,7 +250,7 @@ with st.sidebar:
     st.subheader("💬 Recent Session Turns")
     recent = get_recent_turns(session_id, limit=6)
     st.text(recent if recent else "No messages in this session yet.")
-
+    
 # --- Initialize UI Message State ---
 if "messages" not in st.session_state:
     st.session_state.messages = []
