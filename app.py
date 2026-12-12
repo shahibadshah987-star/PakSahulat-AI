@@ -162,6 +162,8 @@ st.markdown(
             <span class="civic-badge">PECA 2016 &amp; 2025</span>
             <span class="civic-badge">HEC Attestation</span>
             <span class="civic-badge">NADRA Identity &amp; FRC</span>
+            <span class="civic-badge">DGIP Passport</span>
+            <span class="civic-badge">FIA / NCCIA</span>
         </div>
     </div>
     """,
@@ -286,9 +288,18 @@ def handle_user_query(prompt_text: str) -> None:
     )
     st.rerun()
 # --- Render Previous Chat Messages ---
+
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        if msg["role"] == "assistant":
+            st.download_button(
+                label="Download Checklist (.txt)",
+                data=msg["content"],
+                file_name=f"paksahulat_checklist_{msg['id']}.txt",
+                mime="text/plain",
+                key=f"download_{msg['id']}",
+            )
         if msg.get("trace"):
             render_trace(msg["trace"], prefix=str(msg["id"]))
 
