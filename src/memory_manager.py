@@ -35,7 +35,23 @@ def init_memory_db():
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
+                question TEXT,
+                answer TEXT,
+                rating TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
+def save_feedback(session_id: str, question: str, answer: str, rating: str):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "INSERT INTO feedback (session_id, question, answer, rating) VALUES (?, ?, ?, ?)",
+            (session_id, question, answer, rating),
+        )
 def save_turn(session_id: str, role: str, message: str):
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(

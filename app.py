@@ -14,6 +14,7 @@ from memory_manager import (
     get_session_messages,
     get_user_facts,
     register_user,
+    save_feedback,
 )
 st.set_page_config(
     page_title="PakSahulat AI — Sarkari Kaam Asaan",
@@ -347,21 +348,43 @@ def handle_user_query(prompt_text: str) -> None:
     )
     st.rerun()
 # --- Render Previous Chat Messages ---
+if "rated_msgs" not in st.session_state:
+    st.session_state.rated_msgs = {}
 
-for msg in st.session_state.messages:
+for idx, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         if msg["role"] == "assistant":
-            st.download_button(
-                label="Download Checklist (.txt)",
-                data=msg["content"],
-                file_name=f"paksahulat_checklist_{msg['id']}.txt",
-                mime="text/plain",
-                key=f"download_{msg['id']}",
-            )
+            prev_question = ""
+            if idx > 0 and st.session_state.messages[idx - 1]["role"] == "user":
+                prev_question = st.session_state.messages[idx - 1]["content"]
+
+            col_dl, col_up, col_down, _ = st.columns([2.2, 0.7, 0.7, 3.4])
+            with col_dl:
+                st.download_button(
+                    label="Download Checklist (.txt)",
+                    data=msg["content"],
+                    file_name=f"paksahulat_checklist_{msg['id']}.txt",
+                    mime="text/plain",
+                    key=f"download_{msg['id']}",
+                )
+            with col_up:
+                if st.button("👍", key=f"up_{msg['id']}", help="Helpful response"):
+                    save_feedback(session_id, prev_question, msg["content"], "up")
+                    st.session_state.rated_msgs[msg["id"]] = "up"
+                    st.rerun()
+            with col_down:
+                if st.button("👎", key=f"down_{msg['id']}", help="Needs improvement"):
+                    save_feedback(session_id, prev_question, msg["content"], "down")
+                    st.session_state.rated_msgs[msg["id"]] = "down"
+                    st.rerun()
+
+            if msg["id"] in st.session_state.rated_msgs:
+                choice = "👍 Helpful" if st.session_state.rated_msgs[msg["id"]] == "up" else "👎 Flagged for review"
+                st.caption(f"Feedback saved: **{choice}**")
+
         if msg.get("trace"):
             render_trace(msg["trace"], prefix=str(msg["id"]))
-
 # --- 1-Click Presentation Demo Chips ---
 st.markdown('<div class="demo-label">⚡ 1-Click Demo Prompts</div>', unsafe_allow_html=True)
 col1, col2, col3, col4, col5, col6 = st.columns(6,)
