@@ -1,13 +1,17 @@
 import sys
+import hashlib
+import json
 from pathlib import Path
 import streamlit as st
 import time
+import re
+import streamlit.components.v1 as components
 from collections.abc import Iterator
 
 # Allow importing from src/
 sys.path.append(str(Path(__file__).parent / "src"))
 
-from agent_graph import graph
+from agent_graph import graph, transcribe_audio
 from memory_manager import (
     authenticate_user,
     get_recent_turns,
@@ -278,7 +282,37 @@ def render_trace(trace_data: dict, prefix: str) -> None:
                 disabled=True,
                 key=f"{prefix}_src_{idx}",
             )
+import json
 
+
+def speak_reply_in_browser(reply_text: str) -> None:
+    clean_text = re.sub(r"\[[^\]]*\]", "", reply_text)
+    clean_text = re.sub(r"[*_`#>-]+", " ", clean_text)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()[:500]
+    if not clean_text:
+        return
+    js_text = json.dumps(clean_text)
+    preferred_lang = "ur-PK" if re.search(r"[\u0600-\u06FF]", clean_text) else "en-US"
+    components.html(
+        f"""
+        <script>
+        (function() {{
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance({js_text});
+            const voices = window.speechSynthesis.getVoices();
+            const match = voices.find(v => v.lang.toLowerCase().startsWith("{preferred_lang.lower()[:2]}"))
+                || voices.find(v => v.lang.toLowerCase().startsWith("en"))
+                || null;
+            if (match) utter.voice = match;
+            utter.lang = match ? match.lang : "en-US";
+            utter.rate = 1.0;
+            window.speechSynthesis.speak(utter);
+        }})();
+        </script>
+        """,
+        height=1,
+    )
 
 def stream_text(text: str, chunk_size: int = 12, delay: float = 0.015) -> Iterator[str]:
     for i in range(0, len(text), chunk_size):
@@ -316,6 +350,9 @@ def handle_user_query(prompt_text: str) -> None:
             if not isinstance(answer, str) or not answer.strip():
                 answer = "No response generated."
             st.write_stream(stream_text(answer, chunk_size=24, delay=0.008))
+            if st.session_state.get("speak_next_reply"):
+             speak_reply_in_browser(answer)
+            st.session_state.speak_next_reply = False
 
             context = result.get("context", [])
             if not isinstance(context, (list, tuple)):
@@ -409,10 +446,33 @@ with col6:
     if st.button("Out of Scope Test"):
         selected_demo = "What is the current rate of petrol and FBR income tax slabs in Pakistan?"
 
-# --- Handle Input from Either Demo Button or Chat Box ---
-user_typed = st.chat_input("Ask in English, Urdu (اردو), or Roman Urdu...")
+# --- Handle Input from Demo Button or Unified Chat/Voice Box ---
+submission = st.chat_input(
+    "Ask in English, Urdu (اردو), or Roman Urdu...",
+    accept_audio=True,
+)
+
+voice_prompt = None
+user_typed = None
+
+if submission:
+    if submission.text:
+        user_typed = submission.text
+    elif submission.audio:
+        audio_bytes = submission.audio.getvalue()
+        mime_type = getattr(submission.audio, "type", None) or "audio/wav"
+        with st.spinner("Transcribing your voice query..."):
+            try:
+                voice_prompt = transcribe_audio(audio_bytes, mime_type=mime_type)
+            except Exception as exc:
+                st.error(f"Could not transcribe audio: {exc}")
 
 if selected_demo:
+    st.session_state.speak_next_reply = False
     handle_user_query(selected_demo)
+elif voice_prompt:
+    st.session_state.speak_next_reply = True
+    handle_user_query(voice_prompt)
 elif user_typed:
+    st.session_state.speak_next_reply = False
     handle_user_query(user_typed)

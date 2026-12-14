@@ -5,6 +5,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmb
 from langchain_chroma import Chroma
 from langgraph.graph import StateGraph, START, END
 from memory_manager import save_turn, get_recent_turns, save_user_fact, get_user_facts
+import base64
+from langchain_core.messages import HumanMessage
 
 load_dotenv(override=True)
 os.environ["GOOGLE_API_KEY"] = os.getenv("GEMINI_API_KEY", "").strip()
@@ -22,6 +24,49 @@ llm = primary_llm.with_fallbacks(
 
 
 def ask_llm(prompt: str) -> str:
+    content = llm.invoke(prompt).content
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [
+            block.get("text", "")
+            for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        ]
+        return "\n".join(parts).strip()
+    return str(content).strip()
+
+
+def transcribe_audio(audio_bytes: bytes, mime_type: str = "audio/wav") -> str:
+    b64_audio = base64.b64encode(audio_bytes).decode("utf-8")
+    msg = HumanMessage(
+        content=[
+            {
+                "type": "text",
+                "text": (
+                    "Transcribe this citizen's spoken query accurately in the exact language "
+                    "spoken (English, Urdu script, or Roman Urdu). Output ONLY the transcribed "
+                    "question with no extra commentary."
+                ),
+            },
+            {
+                "type": "media",
+                "mime_type": mime_type,
+                "data": b64_audio,
+            },
+        ]
+    )
+    content = llm.invoke([msg]).content
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [
+            block.get("text", "")
+            for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        ]
+        return "\n".join(parts).strip()
+    return str(content).strip()
     content = llm.invoke(prompt).content
     if isinstance(content, str):
         return content.strip()
