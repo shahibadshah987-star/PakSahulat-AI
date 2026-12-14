@@ -42,6 +42,12 @@ Evaluated across 5 end-to-end test scenarios covering temporal comparison (`PECA
 * **5/5 In-Scope Faithfulness & Grounded Citations**: Every in-scope response achieved maximum faithfulness and relevancy backed by `[Document Title, p.X]` citations and Critic verification.
 * **Resilient Multi-Model Fallback Chain**: Automatically fails over across multiple Gemini Flash / Flash-Lite quota pools (`with_fallbacks`) to prevent live rate-limit interruptions.
 * **Strict Out-of-Scope Guardrails**: Queries outside NADRA, HEC, and PECA are intercepted by the Router and politely declined in the user's exact script without hallucination.
+### Citizen Experience & Persistence Features
+
+* **Citizen Accounts & Demo Guest Mode**: Supports zero-friction Demo Guest sessions alongside salted SHA-256 SQLite user registration (`users` table) with automatic session chat restoration (`chat_history`) across logins.
+* **Actionable Checklist Downloads**: Every assistant response includes a **Download Checklist (`.txt`)** button so citizens can save offline document checklists for NADRA, HEC, PECA, DGIP Passport, and FIA/NCCIA procedures.
+* **Closed-Loop Response Feedback**: Integrated **👍 / 👎** rating buttons on every answer log `(session_id, question, answer, rating)` into the SQLite `feedback` table for ongoing quality auditing.
+* **1-Click Bilingual Demo Prompts**: Pre-configured quick-launch buttons in English, Urdu script, and Roman Urdu for rapid testing across all five departments.
 
 ---
 
@@ -87,5 +93,5 @@ streamlit run app.py
 
 ## 🔮 Future Work
 
-* **FIA complaint guidance** as its own category, with dedicated source documents, Router support and evaluation tests.
-* EXPANDING **data/eval_report.json** with **Passport** and **FIA** cases, and adding more citizen service **SOPs**
+* **Expanding Automated Evaluation (`data/eval_report.json`)**: Adding dedicated benchmark test cases for **DGIP Passport** and **FIA/NCCIA** alongside the existing NADRA, HEC, and PECA 2016/2025 suite.
+* **Administrative Feedback Analytics Dashboard**: Surfacing SQLite `feedback` (`👍` / `👎`) trends and common citizen queries inside an admin evaluation view.
