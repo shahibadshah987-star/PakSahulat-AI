@@ -1,4 +1,6 @@
 import sys
+from io import BytesIO
+from gtts import gTTS
 import hashlib
 import json
 from pathlib import Path
@@ -282,42 +284,22 @@ def render_trace(trace_data: dict, prefix: str) -> None:
                 disabled=True,
                 key=f"{prefix}_src_{idx}",
             )
-import json
-
+from io import BytesIO
+from gtts import gTTS
 def speak_reply_in_browser(reply_text: str) -> None:
     clean_text = re.sub(r"\[[^\]]*\]", "", reply_text)
     clean_text = re.sub(r"[*_`#>-]+", " ", clean_text)
-    clean_text = re.sub(r"\s+", " ", clean_text).strip()[:500]
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()[:600]
     if not clean_text:
         return
-    js_text = json.dumps(clean_text)
-    preferred_lang = "ur-PK" if re.search(r"[\u0600-\u06FF]", clean_text) else "en-US"
-    components.html(
-        f"""
-        <button id="speak-btn" style="padding:6px 12px;border-radius:8px;border:1px solid #ccc;cursor:pointer;font-size:14px;">
-          🔊 Listen to Reply
-        </button>
-        <script>
-        const text = {js_text};
-        const pref = "{preferred_lang}";
-        function playVoice() {{
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            const voices = window.speechSynthesis.getVoices();
-            const match = voices.find(v => v.lang.toLowerCase().startsWith(pref.toLowerCase().slice(0, 2)))
-                || voices.find(v => v.lang.toLowerCase().startsWith("en"))
-                || voices[0] || null;
-            if (match) utter.voice = match;
-            utter.lang = match ? match.lang : "en-US";
-            window.speechSynthesis.speak(utter);
-        }}
-        document.getElementById("speak-btn").addEventListener("click", playVoice);
-        playVoice();
-        </script>
-        """,
-        height=45,
-    )
+    lang = "ur" if re.search(r"[\u0600-\u06FF]", clean_text) else "en"
+    try:
+        audio_bytes = BytesIO()
+        gTTS(text=clean_text, lang=lang).write_to_fp(audio_bytes)
+        audio_bytes.seek(0)
+        st.audio(audio_bytes.read(), format="audio/mp3", autoplay=True)
+    except Exception:
+        pass
 
 def stream_text(text: str, chunk_size: int = 12, delay: float = 0.015) -> Iterator[str]:
     for i in range(0, len(text), chunk_size):
