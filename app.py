@@ -284,7 +284,6 @@ def render_trace(trace_data: dict, prefix: str) -> None:
             )
 import json
 
-
 def speak_reply_in_browser(reply_text: str) -> None:
     clean_text = re.sub(r"\[[^\]]*\]", "", reply_text)
     clean_text = re.sub(r"[*_`#>-]+", " ", clean_text)
@@ -295,23 +294,29 @@ def speak_reply_in_browser(reply_text: str) -> None:
     preferred_lang = "ur-PK" if re.search(r"[\u0600-\u06FF]", clean_text) else "en-US"
     components.html(
         f"""
+        <button id="speak-btn" style="padding:6px 12px;border-radius:8px;border:1px solid #ccc;cursor:pointer;font-size:14px;">
+          🔊 Listen to Reply
+        </button>
         <script>
-        (function() {{
+        const text = {js_text};
+        const pref = "{preferred_lang}";
+        function playVoice() {{
             if (!('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance({js_text});
+            const utter = new SpeechSynthesisUtterance(text);
             const voices = window.speechSynthesis.getVoices();
-            const match = voices.find(v => v.lang.toLowerCase().startsWith("{preferred_lang.lower()[:2]}"))
+            const match = voices.find(v => v.lang.toLowerCase().startsWith(pref.toLowerCase().slice(0, 2)))
                 || voices.find(v => v.lang.toLowerCase().startsWith("en"))
-                || null;
+                || voices[0] || null;
             if (match) utter.voice = match;
             utter.lang = match ? match.lang : "en-US";
-            utter.rate = 1.0;
             window.speechSynthesis.speak(utter);
-        }})();
+        }}
+        document.getElementById("speak-btn").addEventListener("click", playVoice);
+        playVoice();
         </script>
         """,
-        height=1,
+        height=45,
     )
 
 def stream_text(text: str, chunk_size: int = 12, delay: float = 0.015) -> Iterator[str]:
