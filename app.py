@@ -298,8 +298,8 @@ def speak_reply_in_browser(reply_text: str) -> None:
         gTTS(text=clean_text, lang=lang).write_to_fp(audio_bytes)
         audio_bytes.seek(0)
         st.audio(audio_bytes.read(), format="audio/mp3", autoplay=True)
-    except Exception:
-        pass
+   except Exception as e:
+        st.error(f"Voice error: {e}")
 
 def stream_text(text: str, chunk_size: int = 12, delay: float = 0.015) -> Iterator[str]:
     for i in range(0, len(text), chunk_size):
