@@ -289,7 +289,10 @@ from gtts import gTTS
 def speak_reply_in_browser(reply_text: str) -> None:
     clean_text = re.sub(r"\[[^\]]*\]", "", reply_text)
     clean_text = re.sub(r"[*_`#>-]+", " ", clean_text)
-    clean_text = re.sub(r"\s+", " ", clean_text).strip()[:600]
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()
+    short = clean_text[:250]
+    cut = max(short.rfind(". "), short.rfind("? "), short.rfind("! "), short.rfind("۔"))
+    clean_text = short[:cut + 1] if cut > 80 else short
     if not clean_text:
         return
     lang = "ur" if re.search(r"[\u0600-\u06FF]", clean_text) else "en"
@@ -297,9 +300,30 @@ def speak_reply_in_browser(reply_text: str) -> None:
         audio_bytes = BytesIO()
         gTTS(text=clean_text, lang=lang).write_to_fp(audio_bytes)
         audio_bytes.seek(0)
-        st.audio(audio_bytes.read(), format="audio/mp3", autoplay=True)
+        st.session_state.pending_audio = audio_bytes.read()
     except Exception as e:
         st.error(f"Voice error: {e}")
+
+import threading
+
+
+def make_speech(reply_text: str):
+    """Build the MP3 bytes for a reply. Safe to run in a background thread."""
+    clean_text = re.sub(r"\[[^\]]*\]", "", reply_text)
+    clean_text = re.sub(r"[*_`#>-]+", " ", clean_text)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()
+    short = clean_text[:240]
+    cut = max(short.rfind(". "), short.rfind("? "), short.rfind("! "), short.rfind("\u06d4"))
+    clean_text = short[:cut + 1] if cut > 80 else short
+    if not clean_text:
+        return None
+    lang = "ur" if re.search(r"[\u0600-\u06FF]", clean_text) else "en"
+    try:
+        buf = BytesIO()
+        gTTS(text=clean_text, lang=lang).write_to_fp(buf)
+        return buf.getvalue()
+    except Exception:
+        return None
 
 def stream_text(text: str, chunk_size: int = 12, delay: float = 0.015) -> Iterator[str]:
     for i in range(0, len(text), chunk_size):
@@ -336,11 +360,19 @@ def handle_user_query(prompt_text: str) -> None:
             answer = result.get("draft_answer")
             if not isinstance(answer, str) or not answer.strip():
                 answer = "No response generated."
+            want_voice = st.session_state.get("speak_next_reply", False)
+            holder = {}
+            if want_voice:
+                def _worker():
+                    holder["audio"] = make_speech(answer)
+                voice_thread = threading.Thread(target=_worker, daemon=True)
+                voice_thread.start()
             st.write_stream(stream_text(answer, chunk_size=24, delay=0.008))
-            if st.session_state.get("speak_next_reply"):
-             speak_reply_in_browser(answer)
+            if want_voice:
+                voice_thread.join(timeout=20)
+                if holder.get("audio"):
+                    st.session_state.pending_audio = holder["audio"]
             st.session_state.speak_next_reply = False
-
             context = result.get("context", [])
             if not isinstance(context, (list, tuple)):
                 context = []
@@ -409,6 +441,12 @@ for idx, msg in enumerate(st.session_state.messages):
 
         if msg.get("trace"):
             render_trace(msg["trace"], prefix=str(msg["id"]))
+
+
+# --- Play pending voice reply (after rerun, so it isn't wiped) ---
+if st.session_state.get("pending_audio"):
+    st.audio(st.session_state.pending_audio, format="audio/mp3", autoplay=True)
+    st.session_state.pending_audio = None
 # --- 1-Click Presentation Demo Chips ---
 st.markdown('<div class="demo-label">⚡ 1-Click Demo Prompts</div>', unsafe_allow_html=True)
 col1, col2, col3, col4, col5, col6 = st.columns(6,)
